@@ -1,11 +1,28 @@
 import 'dart:io';
 
 Object? solveStar1(List<String> lines) {
-  return lines;
+  Map<String, int> counts = {};
+  for (String line in lines) {
+    counts[line] = (counts[line] ?? 0) + 1;
+  }
+  var sortedCounts = counts.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  return sortedCounts.take(3)
+      .map((e) => int.parse(e.key))
+      .reduce((value, element) => value * element);
 }
 
 Object? solveStar2(List<String> lines) {
-  return lines;
+  Map<String, int> counts = {};
+  for (String line in lines) {
+    counts[line] = (counts[line] ?? 0) + 1;
+  }
+  var sortedCounts = counts.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  return sortedCounts.reversed
+      .take(3)
+      .map((e) => int.parse(e.key))
+      .reduce((value, element) => value * element);
 }
 
 List<String> readFile(String fileDir, String inFile) {
