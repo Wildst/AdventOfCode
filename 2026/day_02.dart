@@ -1,11 +1,50 @@
 import 'dart:io';
 
+const String order = "roygbvroygbv";
+
+int _distance(String waypoint, int currentDistance) {
+  return order.substring(currentDistance % 6 + 1).indexOf(waypoint) + 1;
+}
+
 Object? solveStar1(List<String> lines) {
-  return lines;
+  List<int> solution = [];
+  for (final line in lines) {
+    int currentDistance = 0;
+    for (final waypoint in line.split('')) {
+      currentDistance += _distance(waypoint, currentDistance);
+    }
+    solution.add(currentDistance);
+  }
+  return solution;
 }
 
 Object? solveStar2(List<String> lines) {
-  return lines;
+  const String order = "roygbvroygbv";
+  List<int> solution = [];
+  for (final line in lines) {
+    Map<String, int> waypointCounts = {};
+    for (final waypoint in line.split('')) {
+      waypointCounts[waypoint] = (waypointCounts[waypoint] ?? 0) + 1;
+    }
+
+    int currentDistance = 0;
+    while (waypointCounts.isNotEmpty) {
+      List<String> sortedWaypoints = waypointCounts.keys.toList();
+      sortedWaypoints.sort(
+        (a, b) => _distance(
+          a,
+          currentDistance,
+        ).compareTo(_distance(b, currentDistance)),
+      );
+      String nextWaypoint = sortedWaypoints.last;
+      currentDistance += _distance(nextWaypoint, currentDistance);
+      currentDistance += (waypointCounts[nextWaypoint]! - 1) * 6;
+
+      waypointCounts.remove(nextWaypoint);
+    }
+    solution.add(currentDistance);
+  }
+  return solution;
 }
 
 List<String> readFile(String fileDir, String inFile) {
