@@ -1,11 +1,74 @@
 import 'dart:io';
 
+int Function(int) replace(List<String> replaceOrder) {
+  return (i) =>
+      int.parse(i.toString().replaceAll(replaceOrder.first, replaceOrder.last));
+}
+
+int removeLast(i) {
+  String s = i.toString();
+  if (s.length == 1) {
+    return 0;
+  }
+  return int.parse((s.split('')..removeLast()).join());
+}
+
+class Button {
+  late int Function(int) action;
+
+  Button(String description) {
+    action = switch (description) {
+      "bksp" => (i) => removeLast(i),
+      "oct" => (i) => int.parse(i.toRadixString(8)),
+      String s when s.startsWith("*") => (i) => i * int.parse(s.substring(1)),
+      String s when s.startsWith("/") => (i) => i ~/ int.parse(s.substring(1)),
+      String s when s.contains('->') => replace(s.split('->')),
+      String s => (i) => int.parse(i.toString() + s),
+    };
+  }
+}
+
 Object? solveStar1(List<String> lines) {
-  return lines;
+  List<Button> buttons = lines.first
+      .split(" ")
+      .map((s) => Button(s.substring(1, s.length - 1)))
+      .toList();
+
+  Set<int> values = {0};
+  for (int i = 0; i < 3; ++i) {
+    Set<int> nextValues = Set<int>();
+    for (Button button in buttons) {
+      for (int value in values) {
+        nextValues.add(button.action(value));
+      }
+    }
+    values = nextValues;
+  }
+
+  return values.reduce((a, b) => a + b);
 }
 
 Object? solveStar2(List<String> lines) {
-  return lines;
+  List<Button> buttons = lines.first
+      .split(" ")
+      .map((s) => Button(s.substring(1, s.length - 1)))
+      .toList();
+
+  Set<int> values = {0};
+  List<int> newValues = [0];
+  while (newValues.isNotEmpty) {
+    int value = newValues.removeLast();
+    for (Button button in buttons) {
+      int result = button.action(value);
+      if (values.contains(result) || result.toString().length > 4) {
+        continue;
+      }
+      newValues.add(result);
+      values.add(result);
+    }
+  }
+
+  return values.reduce((a, b) => a + b);
 }
 
 List<String> readFile(String fileDir, String inFile) {
